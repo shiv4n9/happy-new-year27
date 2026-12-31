@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111135">
+  <meta name="description" content="A little island for two. Meet under the lights for New Year 2027.">
+  <title>Midnight Island &middot; New Year 2027</title>
+  <link rel="icon" href="/mark.svg">
+  <link rel="preload" href="/display.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/nunito.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/chime.css">
+  <link rel="stylesheet" href="/arcade.css">
+  <script type="importmap">{"imports":{"three":"/three.js"}}</script>
+  <script type="module" src="/app.js"></script>
+</head>
+<body class="title">
+  <div id="stage" aria-hidden="true">
+    <canvas id="sky"></canvas>
+    <canvas id="world"></canvas>
+    <canvas id="effects"></canvas>
+    <div class="vignette"></div>
+  </div>
+  <header>
+    <div class="brand"><img src="/mark.svg" width="46" alt="">Wishlight</div>
+    <div class="party" hidden>
+      <button class="round glass" data-do="home" data-icon="home" aria-label="Leave island" title="Leave island"></button>
+      <button class="pill glass" id="party" data-do="invite"></button>
+    </div>
+    <button data-do="back" class="pill glass" id="back" hidden><i data-icon="left"></i>Back to island</button>
+    <button class="glass pill" data-do="midnight" id="clock" hidden></button>
+    <nav>
+      <button class="round glass" data-do="snap" id="snap" data-icon="camera" title="Save a picture" aria-label="Save a picture" hidden></button>
+      <button class="round glass" data-do="sound" id="sound" data-icon="muted" aria-label="Turn on sound" title="Turn on sound"></button>
+      <button class="round glass" data-do="fullscreen" id="fullscreen" data-icon="expand" aria-label="Enter fullscreen" title="Enter fullscreen"></button>
+    </nav>
+  </header>
+  <main id="intro">
+    <div class="heading">
+      <div class="eyebrow"><span class="spark"></span><span id="kicker">New Year&rsquo;s Eve &nbsp;&middot;&nbsp; 2027</span></div>
+      <h1>Midnight<br><em>Island</em><svg class="flourish" viewBox="0 0 152 108" fill="none" aria-hidden="true">
+        <path d="M4 87c32 4 118-33 107-55-7-14-30-4-29 18-9-30-40-17-30 1 12 22 56 17 87 46" stroke="currentColor" stroke-linecap="round" stroke-width="4.3"/>
+        <path d="m46 6 2.6 9.4L57 18l-8.4 2.6L46 30l-2.6-9.4L35 18l8.4-2.6ZM127 40l2.8 10.2L139 53l-9.2 2.8L127 66l-2.8-10.2L115 53l9.2-2.8Z" fill="#ffdc95"/>
+      </svg></h1>
+      <p id="tagline">An island for two. Twelve chimes to midnight. And a secret the clock won&rsquo;t tell.</p>
+    </div>
+    <div class="start">
+      <button class="pill primary" data-do="create" id="create" disabled><i data-icon="heartFill"></i>Create our island<i data-icon="arrow"></i></button>
+      <button class="pill glass" data-do="preview" id="preview" disabled><i data-icon="play"></i>Preview solo</button>
+    </div>
+    <div id="loading" role="status">Lighting the lanterns&hellip;</div>
+    <noscript>Turn on JavaScript to visit the island.</noscript>
+  </main>
+  <div id="shortcuts">
+    <button id="help" data-do="help"><i data-icon="help"></i>How to play</button>
+    <button id="games" data-do="games" hidden><i data-icon="gamepad"></i>Arcade</button>
+    <button id="load-wish" data-do="load" hidden title="Load a private wish from this device"><i data-icon="mail"></i>Load wish</button>
+    <input id="wish-file" type="file" accept=".json,application/json" hidden>
+  </div>
+  <button id="key" hidden data-do="secret" aria-label="Follow the winged key"><span>Psst&hellip;</span></button>
+  <div id="hud" hidden>
+    <div id="walk">
+      <div id="markers"></div>
+      <div id="stick"><div></div></div>
+      <button class="pill primary" data-do="explore" id="explore"><i data-icon="compass"></i>Explore<span id="count"></span></button>
+      <div id="hint" class="glass"><span class="keyboard"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to walk</span><span class="touch">Use the joystick to walk</span><span class="dot"></span>Drag to look</div>
+      <button class="pill glass" id="near" hidden></button>
+    </div>
+    <div id="activity"></div>
+    <div id="labels">
+      <div class="person"><div class="bubble" hidden></div><span></span></div>
+      <div class="person"><div class="bubble" hidden></div><span></span></div>
+    </div>
+    <div id="actions">
+      <button class="round glass" id="hands" data-do="hands" data-icon="hands" title="Hold hands" aria-label="Hold hands"></button>
+      <button class="round glass" id="hug" data-do="hug" data-icon="heart" title="Hug" aria-label="Hug"></button>
+      <button class="round glass" id="chat" data-do="chat" data-icon="chat" title="Chat" aria-label="Chat" aria-expanded="false"></button>
+    </div>
+    <aside id="conversation" hidden>
+      <div class="row"><strong>Island chat</strong><button class="plain" data-icon="close" data-do="chat" aria-label="Close chat"></button></div>
+      <div id="messages" role="log"></div>
+      <div id="quick"></div>
+      <form id="send">
+        <input type="text" maxlength="180" placeholder="Say something&hellip;" autocomplete="off" aria-label="Message" id="message" required>
+        <button class="round primary" aria-label="Send message" data-icon="send"></button>
+      </form>
+    </aside>
+  </div>
+  <dialog id="panel">
+    <button class="plain close" data-do="close" data-icon="close" aria-label="Close"></button>
+    <div id="content"></div>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>
