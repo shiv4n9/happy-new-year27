@@ -244,6 +244,8 @@ function receive(packet) {
       notify('Island updated.');
       break;
     case 'deleted':
+      clearTimeout(retry);
+      socket.onclose = null;
       location.replace(location.pathname);
       break;
     case 'chat':
@@ -256,6 +258,10 @@ function receive(packet) {
         $('#creator-code input').focus();
       }
       $('#create').disabled = false;
+      if (disconnected && packet.code === 'temporary') {
+        socket.close();
+        break;
+      }
       if (!game || solo || disconnected) {
         socket.onclose = null;
         socket.close();
