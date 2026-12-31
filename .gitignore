@@ -1,8 +1,7 @@
 node_modules/
 dist/
-.vercel/
-.env
-.env.*
 .islands/
 wish.local.json
 proto.mp4
+.vercel
+.env*
