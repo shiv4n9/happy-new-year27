@@ -276,7 +276,11 @@ function connect(request) {
   const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/live`);
   socket = ws;
   ws.onopen = () => ws.send(JSON.stringify(request));
-  ws.onmessage = event => receive(JSON.parse(event.data));
+  ws.onmessage = event => {
+    const packet = JSON.parse(event.data);
+    if (packet.t !== 'ping') receive(packet);
+    else if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ t: 'pong' }));
+  };
   ws.onclose = () => {
     if (socket !== ws) return;
     if ($('#save')) $('#save').disabled = false;
